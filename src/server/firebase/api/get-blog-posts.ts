@@ -46,6 +46,16 @@ function isPublishableRawPost(raw: Partial<RawPost>): raw is RawPost {
   );
 }
 
+/**
+ * Un artículo programado se guarda como publicado con una fecha futura: no existe
+ * para el blog (ni en la portada, ni por su dirección, ni en el sitemap) hasta que
+ * llega. Las páginas se regeneran cada pocos minutos (`revalidate`), así que aparece
+ * solo, sin ningún proceso que lo publique.
+ */
+function isReleased(raw: Pick<RawPost, 'publishedAt'>): boolean {
+  return raw.publishedAt.toMillis() <= Date.now();
+}
+
 function normalizeTags(tags: unknown): string[] {
   if (!Array.isArray(tags)) return [];
   return tags.filter(isNonEmptyString).map(tag => tag.trim());
@@ -131,6 +141,7 @@ export async function getAllPosts(): Promise<BlogPostCard[]> {
           );
           return [];
         }
+        if (!isReleased(raw)) return [];
 
         return [
           {
@@ -171,12 +182,17 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 
     const doc = snapshot.docs.find(candidate => {
       const raw = candidate.data() as RawPost;
-      return isPublishableRawPost(raw);
+      return isPublishableRawPost(raw) && isReleased(raw);
     });
 
     if (!doc) return null;
 
     const raw = doc.data() as RawPost;
+
+    // Un artículo programado se edita antes de salir: su última actualización nunca
+    // es anterior a la publicación (lo leen los buscadores en los datos del artículo).
+    const publishedAt = raw.publishedAt.toDate();
+    const editedAt = isTimestamp(raw.updatedAt) ? raw.updatedAt.toDate() : publishedAt;
 
     const coverImage = resolveImage(raw.coverImage);
     const images = normalizeImages(raw.images);
@@ -193,10 +209,8 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
       author: raw.author,
       tags: normalizeTags(raw.tags),
       published: raw.published,
-      publishedAt: raw.publishedAt.toDate(),
-      updatedAt: isTimestamp(raw.updatedAt)
-        ? raw.updatedAt.toDate()
-        : raw.publishedAt.toDate(),
+      publishedAt,
+      updatedAt: editedAt > publishedAt ? editedAt : publishedAt,
       readingTime: getReadingTime(raw),
     } satisfies BlogPost;
   } catch (err) {

@@ -2,7 +2,8 @@ import type { MetadataRoute } from 'next';
 import { getAllPosts } from '@/server/firebase/api';
 import { SITE } from '@/lib/site';
 
-export const revalidate = 1800;
+// 5 min: lo que puede tardar en verse un artículo publicado o programado
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let posts: Awaited<ReturnType<typeof getAllPosts>> = [];

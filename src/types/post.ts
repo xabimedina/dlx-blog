@@ -15,7 +15,7 @@ export interface BlogPost {
   author: string;
   tags: string[];
   published: boolean; // equivalente a `showProject` en projects
-  publishedAt: Date; // Firestore Timestamp → .toDate()
+  publishedAt: Date; // Firestore Timestamp → .toDate(); si es futura, está programado
   updatedAt: Date;
   readingTime?: number; // minutos (calculado a partir del contenido)
 }

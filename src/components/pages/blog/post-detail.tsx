@@ -12,6 +12,7 @@ import type { BlogPost } from '@/types/post';
 import { SITE } from '@/lib/site';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'Europe/Madrid',
   day: 'numeric',
   month: 'long',
   year: 'numeric',
