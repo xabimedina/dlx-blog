@@ -8,7 +8,8 @@ import {
   generateBreadcrumbSchema,
 } from '@/components/structured-data';
 
-export const revalidate = 1800;
+// 5 min: lo que puede tardar en verse un artículo publicado o programado
+export const revalidate = 300;
 
 const description =
   'Artículos sobre arquitectura, interiorismo y diseño del estudio Despeja la X.';

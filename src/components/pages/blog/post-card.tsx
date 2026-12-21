@@ -4,6 +4,7 @@ import { AspectRatio, Badge } from '@xabimedina/dlx-components';
 import type { BlogPostCard } from '@/types/post';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'Europe/Madrid',
   day: 'numeric',
   month: 'long',
   year: 'numeric',

@@ -11,7 +11,8 @@ import { getBlogImageUrl } from '@/lib/blog-images';
 import { getPostDescription } from '@/lib/seo';
 import { SITE } from '@/lib/site';
 
-export const revalidate = 1800;
+// 5 min: lo que puede tardar en verse un artículo publicado o programado
+export const revalidate = 300;
 // Permitimos generar posts publicados entre builds (ISR on-demand).
 export const dynamicParams = true;
 
